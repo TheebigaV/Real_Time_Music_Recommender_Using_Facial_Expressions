@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotion Detection Mode</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Fira+Mono:400,500,700&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>Real Time Music Recommender Using Facial Expressions</nav>
+    <div class="mode-selection-container">
+        <h1>Select <span style="color:#4fc3f7">Detection Mode</span></h1>
+        <div class="mode-options">
+            <a href="{{ url_for('manual_mode') }}" class="mode-card">
+                <h2>Manual Image Upload</h2>
+                <p>Upload an image to detect emotion</p>
+            </a>
+            <a href="{{ url_for('realtime_mode') }}" class="mode-card">
+                <h2>Real-Time Detection</h2>
+                <p>Use your webcam for live emotion detection</p>
+            </a>
+            <a href="{{ url_for('youtube_suggestion_mode') }}" class="mode-card">
+                <h2>YouTube Song Suggestions</h2>
+                <p>Get music recommendations on YouTube based on your emotion</p>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

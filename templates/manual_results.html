@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotion Detection Results - {{ emotion.capitalize() }}</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Fira+Mono:400,500,700&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .results-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .results-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        .image-section, .music-section {
+            flex: 1;
+            min-width: 300px;
+        }
+        .image-section img {
+            max-width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .detected-emotion {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .emotion-happy {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border-left: 5px solid #4CAF50;
+        }
+        .emotion-sad {
+            background-color: #e3f2fd;
+            color: #1565c0;
+            border-left: 5px solid #2196F3;
+        }
+        .emotion-angry {
+            background-color: #ffebee;
+            color: #c62828;
+            border-left: 5px solid #f44336;
+        }
+        .music-list {
+            margin-top: 20px;
+        }
+        .song-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            background: #f5f5f5;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        .song-item:hover {
+            background: #eeeeee;
+            transform: translateY(-2px);
+        }
+        .song-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        audio {
+            width: 100%;
+        }
+        .back-btn {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 10px 20px;
+            background: #4CAF50;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: background 0.3s;
+        }
+        .back-btn:hover {
+            background: #45a049;
+        }
+        .flash-messages {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            width: 300px;
+        }
+        .alert {
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            color: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+            animation: slideIn 0.3s forwards;
+            opacity: 0;
+            transform: translateX(100%);
+        }
+        .alert-success {
+            background-color: #4CAF50;
+        }
+        .close-btn {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        @keyframes slideIn {
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>Emotion Detection App</nav>
+    <div class="flash-messages">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                        <span class="close-btn" onclick="this.parentElement.remove()">&times;</span>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+    <div class="results-container">
+        <h1>Emotion Detection Results - <span style="color:#4fc3f7">{{ emotion.capitalize() }}</span></h1>
+        <div class="results-content">
+            <div class="image-section">
+                <h2>Your Image</h2>
+                <img src="{{ url_for('static', filename='uploads/' + image) }}" alt="Uploaded Image">
+                <div class="detected-emotion emotion-{{ emotion }}">
+                    Detected Emotion: <span style="font-family:'Fira Mono',monospace;">{{ emotion.capitalize() }}</span>
+                </div>
+            </div>
+            <div class="music-section">
+                <h2>Recommended Music for <span style="color:#4fc3f7">{{ emotion.capitalize() }}</span> Mood</h2>
+                <div id="music-recommendations" class="music-list">
+                    <div class="placeholder">
+                        <p>Loading music recommendations...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <a href="{{ url_for('manual_mode') }}" class="back-btn">Analyze Another Image</a>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const emotion = "{{ emotion }}";
+            
+            // Auto-close flash messages after 5 seconds
+            document.querySelectorAll('.alert').forEach(alert => {
+                setTimeout(() => {
+                    alert.style.opacity = '0';
+                    setTimeout(() => alert.remove(), 300);
+                }, 5000);
+            });
+
+            // Fetch music recommendations
+            fetch(`/recommend_music?emotion=${emotion}`)
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('music-recommendations');
+                    if (data.music_files && data.music_files.length > 0) {
+                        container.innerHTML = '';
+                        data.music_files.forEach(song => {
+                            const songElement = document.createElement('div');
+                            songElement.className = 'song-item';
+                            songElement.innerHTML = `
+                                <div class="song-info">
+                                    <div class="song-title">${song.replace(/\.[^/.]+$/, "").replace(/_/g, ' ')}</div>
+                                    <audio controls>
+                                        <source src="/static/music/${emotion}/${song}" type="audio/mpeg">
+                                        Your browser does not support the audio element.
+                                    </audio>
+                                </div>
+                            `;
+                            container.appendChild(songElement);
+                        });
+                    } else {
+                        container.innerHTML = `
+                            <div class="placeholder">
+                                <p>No music found for ${emotion} mood</p>
+                            </div>
+                        `;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('music-recommendations').innerHTML = `
+                        <div class="placeholder">
+                            <p>Error loading music recommendations</p>
+                        </div>
+                    `;
+                });
+        });
+    </script>
+</body>
+</html>

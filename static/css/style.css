@@ -1,0 +1,396 @@
+/* Modern Code-Inspired Dark Theme */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Fira Mono', 'Consolas', 'Menlo', 'Monaco', 'Liberation Mono', monospace;
+}
+
+body {
+    background: #1e1e1e;
+    color: #d4d4d4;
+    line-height: 1.7;
+}
+
+nav {
+    width: 100%;
+    background: #23272e;
+    color: #d4d4d4;
+    padding: 18px 0 18px 30px;
+    font-size: 1.2rem;
+    font-family: 'Fira Mono', monospace;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    margin-bottom: 30px;
+}
+
+.mode-selection-container, .manual-container, .realtime-container, .results-container {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 32px;
+    background: #23272e;
+    border-radius: 12px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.25);
+}
+
+.mode-options {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-top: 40px;
+}
+
+.mode-card {
+    flex: 1;
+    max-width: 320px;
+    padding: 36px 28px;
+    background: #282c34;
+    border-radius: 10px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+    text-decoration: none;
+    color: #d4d4d4;
+    border: 1.5px solid #333;
+    transition: transform 0.3s, border 0.3s, box-shadow 0.3s;
+    font-family: 'Fira Mono', monospace;
+}
+.mode-card:hover {
+    transform: translateY(-7px) scale(1.03);
+    border: 1.5px solid #4fc3f7;
+    box-shadow: 0 8px 32px rgba(80,200,255,0.12);
+    background: #23272e;
+}
+
+.upload-area {
+    border: 2px dashed #4fc3f7;
+    background: #23272e;
+    padding: 40px;
+    text-align: center;
+    margin: 30px 0;
+    border-radius: 8px;
+    color: #d4d4d4;
+    transition: border 0.3s, background 0.3s;
+}
+.upload-area:hover {
+    border-color: #82b1ff;
+    background: #282c34;
+}
+
+.upload-area label {
+    display: inline-block;
+    padding: 14px 28px;
+    background: #23272e;
+    color: #4fc3f7;
+    border-radius: 6px;
+    border: 1.5px solid #4fc3f7;
+    cursor: pointer;
+    font-size: 1.1rem;
+    font-family: 'Fira Mono', monospace;
+    transition: background 0.3s, color 0.3s, border 0.3s;
+}
+.upload-area label:hover {
+    background: #4fc3f7;
+    color: #23272e;
+    border: 1.5px solid #82b1ff;
+}
+
+#file-input {
+    display: none;
+}
+
+.results-content, .detection-content {
+    display: flex;
+    gap: 32px;
+    margin: 30px 0;
+    flex-wrap: wrap;
+}
+
+.image-section, .video-section, .music-section {
+    flex: 1;
+    background: #23272e;
+    padding: 24px;
+    border-radius: 10px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+    border: 1.5px solid #333;
+    min-width: 320px;
+}
+
+h1, h2, h3 {
+    color: #82b1ff;
+    margin-bottom: 18px;
+    font-family: 'Fira Mono', monospace;
+    font-weight: 600;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+    border: 1.5px solid #333;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+}
+
+.emotion-display, .detected-emotion {
+    font-size: 1.5rem;
+    font-weight: bold;
+    margin: 18px 0;
+    padding: 12px;
+    text-align: center;
+    border-radius: 6px;
+    background: #23272e;
+    border: 1.5px solid #4fc3f7;
+    color: #4fc3f7;
+    font-family: 'Fira Mono', monospace;
+}
+
+/* Emotion Colors */
+.emotion-happy {
+    background: #263238;
+    color: #ffd600;
+    border-left: 5px solid #ffd600;
+}
+.emotion-sad {
+    background: #263238;
+    color: #40c4ff;
+    border-left: 5px solid #40c4ff;
+}
+.emotion-angry {
+    background: #263238;
+    color: #ff5252;
+    border-left: 5px solid #ff5252;
+}
+.emotion-neutral {
+    background: #263238;
+    color: #b0bec5;
+    border-left: 5px solid #b0bec5;
+}
+
+.music-list {
+    min-height: 200px;
+}
+.song-item {
+    padding: 18px;
+    margin-bottom: 18px;
+    background: #282c34;
+    border-radius: 6px;
+    border: 1.5px solid #333;
+    color: #d4d4d4;
+    font-family: 'Fira Mono', monospace;
+    transition: background 0.3s, border 0.3s;
+}
+.song-item:hover {
+    background: #23272e;
+    border: 1.5px solid #4fc3f7;
+}
+.song-title {
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #82b1ff;
+}
+audio {
+    width: 100%;
+    background: #23272e;
+    border-radius: 4px;
+}
+
+/* Probability Bars */
+.probability-bar {
+    display: flex;
+    align-items: center;
+    margin: 8px 0;
+}
+.emotion-label {
+    width: 90px;
+    font-weight: bold;
+    color: #82b1ff;
+}
+.probability-track {
+    flex: 1;
+    height: 18px;
+    background: #23272e;
+    border-radius: 10px;
+    margin: 0 10px;
+    overflow: hidden;
+    border: 1.5px solid #4fc3f7;
+}
+.probability-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4fc3f7 0%, #82b1ff 100%);
+    border-radius: 10px;
+}
+.probability-value {
+    width: 50px;
+    text-align: right;
+    color: #d4d4d4;
+}
+
+/* Buttons */
+.submit-btn, .back-btn {
+    display: inline-block;
+    padding: 14px 32px;
+    background: #4fc3f7;
+    color: #23272e;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 1.1rem;
+    font-family: 'Fira Mono', monospace;
+    font-weight: 600;
+    margin-top: 18px;
+    transition: background 0.3s, color 0.3s;
+}
+.submit-btn:hover, .back-btn:hover {
+    background: #82b1ff;
+    color: #23272e;
+}
+
+.back-btn {
+    position: fixed;
+    top: 32px;
+    right: 32px;
+    z-index: 100;
+    background: #4fc3f7;
+    color: #23272e;
+    border: none;
+    border-radius: 8px;
+    width: auto;
+    height: 42px;
+    min-width: 80px;
+    padding: 0 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(80,200,255,0.10);
+    transition: background 0.2s, color 0.2s, box-shadow 0.2s, transform 0.15s;
+    cursor: pointer;
+    font-size: 1.08rem;
+    font-family: 'Fira Mono', monospace;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+.back-btn:hover, .back-btn:focus {
+    background: #339af0;
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(80,200,255,0.18);
+    transform: scale(1.04);
+}
+@media (max-width: 600px) {
+    .back-btn {
+        top: 16px;
+        right: 16px;
+        min-width: 60px;
+        height: 38px;
+        padding: 0 16px;
+        font-size: 0.98rem;
+    }
+}
+
+/* Flash/Alert Messages */
+.flash-messages {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 1000;
+    width: 340px;
+}
+.alert {
+    padding: 16px;
+    margin-bottom: 18px;
+    border-radius: 6px;
+    color: #fff;
+    font-family: 'Fira Mono', monospace;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    position: relative;
+    animation: slideIn 0.3s forwards;
+    opacity: 0;
+    transform: translateX(100%);
+}
+.alert-success {
+    background-color: #43e97b;
+    color: #23272e;
+}
+.alert-danger, .alert-error {
+    background-color: #ff5252;
+}
+.close-btn {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #23272e;
+    background: #fff;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    text-align: center;
+    line-height: 24px;
+    font-size: 1.1rem;
+    transition: background 0.2s, color 0.2s;
+}
+.close-btn:hover {
+    background: #ff5252;
+    color: #fff;
+}
+@keyframes slideIn {
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Loading Overlay */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(30,34,40,0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    display: none;
+    flex-direction: column;
+}
+.spinner {
+    border: 6px solid #23272e;
+    border-top: 6px solid #4fc3f7;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+    margin-bottom: 18px;
+}
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Placeholder */
+.placeholder {
+    text-align: center;
+    padding: 40px;
+    color: #b0bec5;
+    font-style: italic;
+    background: #23272e;
+    border-radius: 6px;
+    border: 1.5px dashed #4fc3f7;
+}
+
+#video-feed {
+    width: 100%;
+    border-radius: 6px;
+    border: 1.5px solid #333;
+    background: #23272e;
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    background: #23272e;
+}
+::-webkit-scrollbar-thumb {
+    background: #4fc3f7;
+    border-radius: 6px;
+}
