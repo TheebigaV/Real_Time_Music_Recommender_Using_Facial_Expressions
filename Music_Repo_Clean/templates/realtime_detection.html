@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-Time Emotion Detection</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Fira+Mono:400,500,700&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav>Real Time Music Recommender Using Facial Expressions</nav>
+    <div class="realtime-container">
+        <h1>Real-Time <span style="color:#4fc3f7">Emotion Detection</span></h1>
+        <div class="detection-content">
+            <div class="video-section">
+                <h2>Live Camera Feed</h2>
+                <img id="video-feed" src="{{ url_for('video_feed') }}" alt="Live Camera Feed">
+                <div class="emotion-info">
+                    <h3>Current Emotion:</h3>
+                    <div id="current-emotion" class="emotion-display">Detecting...</div>
+                    <div id="emotion-probabilities"></div>
+                </div>
+            </div>
+            <div class="music-section">
+                <h2 id="music-title">Music Based on Your Mood</h2>
+                <div id="music-recommendations" class="music-list">
+                    <div class="placeholder">
+                        <p>Music will appear here based on your emotion</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <a href="{{ url_for('index') }}" class="back-btn">Back to Mode Selection</a>
+    <script src="{{ url_for('static', filename='js/realtime.js') }}"></script>
+</body>
+</html>

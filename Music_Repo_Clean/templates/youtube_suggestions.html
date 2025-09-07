@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emotion-Based Tamil Song Player</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #1d1d1d;
+      color: #ffffff;
+    }
+
+    nav {
+      font-size: 24px;
+      background-color: #262b33;
+      color: white;
+      padding: 15px 20px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    }
+
+    .container {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      gap: 40px;
+      padding: 40px;
+      flex-wrap: wrap;
+    }
+
+    .left-panel, .right-panel {
+      background-color: #262b33;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      flex: 1;
+      min-width: 300px;
+      max-width: 500px;
+    }
+
+    #webcam {
+      width: 100%;
+      border-radius: 10px;
+      aspect-ratio: 4/3;
+      background-color: #1d1d1d;
+      object-fit: cover;
+    }
+
+    h2 {
+      color: #4fc3f7;
+      margin-top: 0;
+      margin-bottom: 20px;
+      font-size: 22px;
+    }
+
+    #current-emotion {
+      font-size: 20px;
+      font-weight: bold;
+      color: #4fc3f7;
+      margin: 15px 0;
+      display: inline-block;
+      padding: 5px 10px;
+      background-color: rgba(0,0,0,0.2);
+      border-radius: 5px;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 12px 24px;
+      font-size: 16px;
+      background-color: #4CAF50;
+      border: none;
+      border-radius: 8px;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+    }
+
+    button:hover {
+      background-color: #3e8e41;
+      transform: translateY(-2px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      display: none;
+    }
+
+    .spinner {
+      border: 5px solid #f3f3f3;
+      border-top: 5px solid #3498db;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .back-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #4CAF50;
+      color: white;
+      padding: 12px 24px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background-color 0.3s;
+      z-index: 100;
+    }
+
+    .back-btn:hover {
+      background-color: #45a049;
+    }
+
+    #youtube-player {
+      width: 100%;
+      height: 300px;
+      border-radius: 10px;
+      margin-top: 20px;
+      border: none;
+      background-color: #1d1d1d;
+    }
+
+    .song-info {
+      margin-top: 15px;
+      padding: 15px;
+      background-color: rgba(0,0,0,0.2);
+      border-radius: 8px;
+    }
+
+    .song-title {
+      font-weight: bold;
+      color: #4fc3f7;
+      font-size: 18px;
+      margin-bottom: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-artist {
+      color: #bbb;
+      font-size: 14px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .controls button {
+      flex: 1;
+      margin-top: 0;
+    }
+
+    #next-btn {
+      background-color: #2196F3;
+    }
+
+    #next-btn:hover {
+      background-color: #0b7dda;
+    }
+
+    #prev-btn {
+      background-color: #FF9800;
+    }
+
+    #prev-btn:hover {
+      background-color: #e68a00;
+    }
+
+    #trigger-note {
+      color: #bbb;
+      font-size: 14px;
+      margin-top: 15px;
+      padding: 10px;
+      background-color: rgba(0,0,0,0.2);
+      border-radius: 5px;
+    }
+
+    .emotion-display {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 15px 0;
+    }
+
+    .emotion-icon {
+      width: 30px;
+      height: 30px;
+      background-color: #4fc3f7;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1d1d1d;
+      font-weight: bold;
+    }
+
+    .emotion-history {
+      margin-top: 20px;
+      padding: 15px;
+      background-color: rgba(0,0,0,0.2);
+      border-radius: 8px;
+    }
+
+    .emotion-history h3 {
+      margin-top: 0;
+      color: #4fc3f7;
+      font-size: 16px;
+    }
+
+    .emotion-history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .emotion-tag {
+      padding: 4px 8px;
+      background-color: rgba(79, 195, 247, 0.2);
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .playlist-info {
+      margin-top: 20px;
+      padding: 15px;
+      background-color: rgba(0,0,0,0.2);
+      border-radius: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .playlist-info h3 {
+      margin-top: 0;
+      color: #4fc3f7;
+      font-size: 16px;
+    }
+
+    .playlist-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      margin-bottom: 8px;
+      background-color: rgba(0,0,0,0.3);
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .playlist-item:hover {
+      background-color: rgba(79, 195, 247, 0.1);
+    }
+
+    .playlist-item.active {
+      background-color: rgba(79, 195, 247, 0.3);
+      border-left: 3px solid #4fc3f7;
+    }
+
+    .playlist-item-thumbnail {
+      width: 50px;
+      height: 50px;
+      border-radius: 4px;
+      object-fit: cover;
+    }
+
+    .playlist-item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .playlist-item-title {
+      font-size: 14px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .playlist-item-channel {
+      font-size: 12px;
+      color: #bbb;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .no-songs {
+      color: #bbb;
+      font-style: italic;
+      text-align: center;
+      padding: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+        padding: 20px;
+        gap: 20px;
+      }
+      
+      .left-panel, .right-panel {
+        min-width: auto;
+        width: 100%;
+      }
+      
+      nav {
+        font-size: 20px;
+        padding: 12px 15px;
+      }
+      
+      #youtube-player {
+        height: 250px;
+      }
+      
+      .playlist-info {
+        max-height: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav>Real-Time Emotion-Based Tamil Song Player</nav>
+
+  <div class="container">
+    <!-- Left Side: Webcam + Emotion -->
+    <div class="left-panel">
+      <h2>Emotion Detection</h2> 
+      <img src="{{ url_for('video_feed') }}" id="webcam" alt="Live webcam feed for emotion detection"/>
+      <div class="emotion-display">
+        <div class="emotion-icon" id="emotion-icon">!</div>
+        <p>Detected Emotion: <span id="current-emotion">Waiting...</span></p>
+      </div>
+      <button id="detect-btn" onclick="startEmotionCheck()">Start Detection</button>
+      <p id="trigger-note">Click "Start Detection" to begin tracking your emotion.</p>
+      
+      <div class="emotion-history">
+        <h3>Emotion History</h3>
+        <div class="emotion-history-list" id="emotion-history">
+          <div style="color: #bbb; font-style: italic;">No emotion history yet</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Side: YouTube Player -->
+    <div class="right-panel">
+      <h2>Recommended Tamil Music</h2>
+      <div id="player-container">
+        <div id="youtube-player"></div>
+        <div class="song-info">
+          <div class="song-title" id="song-title">No song selected</div>
+          <div class="song-artist" id="song-artist">Based on your current emotion</div>
+        </div>
+        <div class="controls">
+          <button id="prev-btn" onclick="playPrevious()">Previous</button>
+          <button id="next-btn" onclick="playNext()">Next</button>
+        </div>
+      </div>
+      <div class="playlist-info">
+        <h3>Current Playlist</h3>
+        <div class="playlist-items" id="playlist-items">
+          <div class="no-songs">No playlist loaded yet</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="back-btn" onclick="window.location.href='{{ url_for('index') }}'">
+    ⬅ Back
+  </button>
+
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="spinner"></div>
+    <div id="loading-text" style="color: white; margin-top: 20px;">Loading songs...</div>
+  </div>
+
+  <script>
+    // Global variables
+    let player;
+    let lastEmotion = '';
+    let emotionInterval;
+    let currentPlaylist = [];
+    let currentVideoIndex = -1;
+    let isDetectionRunning = false;
+    let emotionHistory = [];
+    let isYouTubeAPILoaded = false;
+    
+    // YouTube API key
+    const YOUTUBE_API_KEY = 'AIzaSyBVdsgo5UeIk708uGNS_NohccqL-PUk7jY';
+    
+    // Emotion to YouTube search query mapping for Tamil songs
+    const emotionToQuery = {
+      happy: "tamil happy melody songs",
+      sad: "tamil sad songs",
+      angry: "tamil kuthu songs",
+      neutral: "tamil chill songs",
+      surprise: "tamil trending songs",
+      fear: "tamil intense bgm",
+      disgust: "tamil motivational songs"
+    };
+
+    // Emotion to description mapping
+    const emotionDescriptions = {
+      happy: "Happy Melody Songs",
+      sad: "Sad Songs",
+      angry: "High Energy Songs",
+      neutral: "Chill Songs",
+      surprise: "Trending Songs",
+      fear: "Intense BGM",
+      disgust: "Motivational Songs"
+    };
+
+    // Emotion to icon mapping
+    const emotionIcons = {
+      happy: "😊",
+      sad: "😢",
+      angry: "😠",
+      neutral: "😐",
+      surprise: "😲",
+      fear: "😨",
+      disgust: "🤢"
+    };
+
+    // Initialize the application when the page loads
+    window.addEventListener('DOMContentLoaded', function() {
+      // Load YouTube API
+      const tag = document.createElement('script');
+      tag.src = "https://www.youtube.com/iframe_api";
+      const firstScriptTag = document.getElementsByTagName('script')[0];
+      firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+      
+      // Setup player placeholder
+      document.getElementById('youtube-player').innerHTML = 
+        '<div style="display: flex; justify-content: center; align-items: center; height: 100%; color: #bbb;">' +
+        'YouTube player will load once detection starts</div>';
+    });
+
+    // This function is called by YouTube API when it's ready
+    function onYouTubeIframeAPIReady() {
+      isYouTubeAPILoaded = true;
+      console.log("YouTube API is ready");
+      
+      player = new YT.Player('youtube-player', {
+        height: '300',
+        width: '100%',
+        playerVars: {
+          'autoplay': 1,
+          'controls': 1,
+          'disablekb': 0,
+          'enablejsapi': 1,
+          'fs': 1,
+          'rel': 0,
+          'modestbranding': 1
+        },
+        events: {
+          'onReady': onPlayerReady,
+          'onStateChange': onPlayerStateChange
+        }
+      });
+    }
+
+    function onPlayerReady(event) {
+      console.log("YouTube player is ready");
+      document.getElementById('song-title').textContent = "Waiting for emotion detection...";
+      document.getElementById('song-artist').textContent = "Please start detection to begin";
+    }
+
+    function onPlayerStateChange(event) {
+      // When video ends, play the next one
+      if (event.data === YT.PlayerState.ENDED) {
+        playNext();
+      }
+      
+      // When video is unstarted (-1) or buffering (3) for more than 5 seconds, try next video
+      if (event.data === YT.PlayerState.UNSTARTED || event.data === YT.PlayerState.BUFFERING) {
+        setTimeout(() => {
+          if (player && (player.getPlayerState() === YT.PlayerState.UNSTARTED || 
+                         player.getPlayerState() === YT.PlayerState.BUFFERING)) {
+            console.log("Video stuck, trying next...");
+            playNext();
+          }
+        }, 5000);
+      }
+    }
+
+    function showLoading(show, message = "Loading songs...") {
+      const overlay = document.getElementById('loading-overlay');
+      const loadingText = document.getElementById('loading-text');
+      overlay.style.display = show ? 'flex' : 'none';
+      loadingText.textContent = message;
+    }
+
+    // Search YouTube for songs based on emotion
+    async function searchAndLoadSongs(emotion) {
+      if (!emotion || !emotionToQuery[emotion]) {
+        console.error("Invalid emotion:", emotion);
+        return;
+      }
+      
+      showLoading(true, `Finding Tamil ${emotionDescriptions[emotion]}...`);
+      
+      const searchQuery = emotionToQuery[emotion];
+      document.getElementById('song-artist').textContent = `Tamil ${emotionDescriptions[emotion]}`;
+      
+      try {
+        // First search YouTube for the query
+        const searchResponse = await fetch(
+          `https://www.googleapis.com/youtube/v3/search?part=snippet&maxResults=10&q=${encodeURIComponent(searchQuery)}&type=video&key=${YOUTUBE_API_KEY}`
+        );
+        
+        if (!searchResponse.ok) {
+          throw new Error(`YouTube API error: ${searchResponse.status}`);
+        }
+        
+        const data = await searchResponse.json();
+        
+        if (data.items && data.items.length > 0) {
+          // Filter out videos that might be restricted or unavailable
+          const validItems = data.items.filter(item => 
+            item.id && item.id.videoId && 
+            item.snippet && item.snippet.title && 
+            item.snippet.channelTitle
+          );
+          
+          if (validItems.length === 0) {
+            throw new Error("No valid videos found");
+          }
+          
+          // Extract video IDs and details
+          currentPlaylist = validItems.map(item => ({
+            id: item.id.videoId,
+            title: item.snippet.title.replace(/&#39;/g, "'").replace(/&quot;/g, '"'),
+            channel: item.snippet.channelTitle,
+            thumbnail: item.snippet.thumbnails?.default?.url || 'https://i.ytimg.com/vi/default.jpg'
+          }));
+          
+          if (currentPlaylist.length > 0) {
+            currentVideoIndex = 0;
+            playCurrentVideo();
+            updatePlaylistDisplay();
+          } else {
+            document.getElementById('song-title').textContent = "No songs found";
+            document.getElementById('song-artist').textContent = "Try again later";
+          }
+        } else {
+          document.getElementById('song-title').textContent = "No results found";
+          document.getElementById('song-artist').textContent = "Please try another emotion";
+        }
+      } catch (error) {
+        console.error("Error searching YouTube:", error);
+        document.getElementById('song-title').textContent = "Error loading songs";
+        document.getElementById('song-artist').textContent = "Please try again";
+        
+        // If error occurs, try with a more generic query
+        if (emotion !== 'neutral') {
+          setTimeout(() => searchAndLoadSongs('neutral'), 2000);
+        }
+      } finally {
+        showLoading(false);
+      }
+    }
+
+    function playCurrentVideo() {
+      if (currentVideoIndex < 0 || currentVideoIndex >= currentPlaylist.length) return;
+      
+      const video = currentPlaylist[currentVideoIndex];
+      
+      if (!isYouTubeAPILoaded || !player || !player.loadVideoById) {
+        console.error("YouTube player not ready");
+        return;
+      }
+      
+      try {
+        player.loadVideoById({
+          videoId: video.id,
+          suggestedQuality: 'default'
+        });
+        document.getElementById('song-title').textContent = video.title;
+        document.getElementById('song-artist').textContent = video.channel;
+        updateActivePlaylistItem();
+      } catch (error) {
+        console.error("Error loading video:", error);
+        // If loading fails, try the next video
+        setTimeout(playNext, 1000);
+      }
+    }
+
+    function playNext() {
+      if (currentPlaylist.length === 0) return;
+      
+      currentVideoIndex = (currentVideoIndex + 1) % currentPlaylist.length;
+      playCurrentVideo();
+    }
+
+    function playPrevious() {
+      if (currentPlaylist.length === 0) return;
+      
+      currentVideoIndex = (currentVideoIndex - 1 + currentPlaylist.length) % currentPlaylist.length;
+      playCurrentVideo();
+    }
+
+    function updatePlaylistDisplay() {
+      const playlistContainer = document.getElementById('playlist-items');
+      
+      if (currentPlaylist.length === 0) {
+        playlistContainer.innerHTML = '<div class="no-songs">No songs found for this emotion</div>';
+        return;
+      }
+      
+      playlistContainer.innerHTML = '';
+      
+      currentPlaylist.forEach((item, index) => {
+        const playlistItem = document.createElement('div');
+        playlistItem.className = `playlist-item ${index === currentVideoIndex ? 'active' : ''}`;
+        playlistItem.onclick = () => {
+          currentVideoIndex = index;
+          playCurrentVideo();
+        };
+        
+        playlistItem.innerHTML = `
+          <img src="${item.thumbnail}" class="playlist-item-thumbnail" alt="Thumbnail">
+          <div class="playlist-item-info">
+            <div class="playlist-item-title">${item.title}</div>
+            <div class="playlist-item-channel">${item.channel}</div>
+          </div>
+        `;
+        
+        playlistContainer.appendChild(playlistItem);
+      });
+    }
+
+    function updateActivePlaylistItem() {
+      const playlistItems = document.querySelectorAll('.playlist-item');
+      playlistItems.forEach((item, index) => {
+        if (index === currentVideoIndex) {
+          item.classList.add('active');
+        } else {
+          item.classList.remove('active');
+        }
+      });
+    }
+
+    function addEmotionToHistory(emotion) {
+      // Limit history to 10 items
+      if (emotionHistory.length >= 10) {
+        emotionHistory.shift();
+      }
+      
+      emotionHistory.push({
+        emotion: emotion,
+        timestamp: new Date().toLocaleTimeString()
+      });
+      
+      updateEmotionHistoryDisplay();
+    }
+
+    function updateEmotionHistoryDisplay() {
+      const historyContainer = document.getElementById('emotion-history');
+      historyContainer.innerHTML = '';
+      
+      if (emotionHistory.length === 0) {
+        historyContainer.innerHTML = '<div style="color: #bbb; font-style: italic;">No emotion history yet</div>';
+        return;
+      }
+      
+      // Display in reverse order (newest first)
+      [...emotionHistory].reverse().forEach(item => {
+        const emotionTag = document.createElement('div');
+        emotionTag.className = 'emotion-tag';
+        emotionTag.innerHTML = `
+          ${emotionIcons[item.emotion] || '❓'} ${item.emotion} 
+          <small>${item.timestamp}</small>
+        `;
+        historyContainer.appendChild(emotionTag);
+      });
+    }
+
+    function checkEmotionAndPlayMusic() {
+      fetch('/get_current_emotion')
+        .then(res => {
+          if (!res.ok) {
+            throw new Error(`Network response was not ok: ${res.status}`);
+          }
+          return res.json();
+        })
+        .then(data => {
+          if (data.status === 'success') {
+            const emotion = data.emotion_lower;
+            
+            document.getElementById('current-emotion').textContent = data.emotion;
+            
+            // Update emotion icon
+            const emotionIcon = document.getElementById('emotion-icon');
+            emotionIcon.textContent = emotionIcons[emotion] || '❓';
+
+            if (emotion !== lastEmotion) {
+              lastEmotion = emotion;
+              document.getElementById('trigger-note').textContent = 
+                `Detected "${emotion}". Loading Tamil ${emotionDescriptions[emotion]}...`;
+              
+              // Add to emotion history
+              addEmotionToHistory(emotion);
+              
+              // Search and load appropriate songs based on emotion
+              searchAndLoadSongs(emotion);
+            }
+          } else {
+            throw new Error(data.message || "Unknown error from server");
+          }
+        })
+        .catch(error => {
+          console.error("Error fetching emotion:", error);
+          document.getElementById('trigger-note').textContent = 
+            "Error detecting emotion. Please try again.";
+            
+          // If error persists, stop detection
+          if (isDetectionRunning) {
+            clearInterval(emotionInterval);
+            document.getElementById('detect-btn').textContent = "Start Detection";
+            document.getElementById('trigger-note').textContent = 
+              "Detection stopped due to errors. Please refresh and try again.";
+            isDetectionRunning = false;
+          }
+        });
+    }
+
+    function startEmotionCheck() {
+      if (isDetectionRunning) {
+        clearInterval(emotionInterval);
+        document.getElementById('detect-btn').textContent = "Start Detection";
+        document.getElementById('trigger-note').textContent = "Emotion detection stopped.";
+        isDetectionRunning = false;
+        return;
+      }
+      
+      // Reset detection state
+      lastEmotion = '';
+      currentPlaylist = [];
+      currentVideoIndex = -1;
+      updatePlaylistDisplay();
+      
+      // Check if YouTube API is loaded
+      if (!isYouTubeAPILoaded) {
+        document.getElementById('trigger-note').textContent = 
+          "YouTube player is still loading. Please wait...";
+        return;
+      }
+      
+      emotionInterval = setInterval(checkEmotionAndPlayMusic, 3000); // Check every 3 seconds
+      document.getElementById('detect-btn').textContent = "Stop Detection";
+      document.getElementById('trigger-note').textContent = "Emotion detection started...";
+      isDetectionRunning = true;
+      
+      // Initial check
+      checkEmotionAndPlayMusic();
+    }
+
+    // Clean up when page is closed
+    window.addEventListener('beforeunload', function() {
+      if (emotionInterval) {
+        clearInterval(emotionInterval);
+      }
+    });
+
+    // Keyboard controls
+    document.addEventListener('keydown', function(e) {
+      if (e.code === 'ArrowRight') {
+        playNext();
+      } else if (e.code === 'ArrowLeft') {
+        playPrevious();
+      } else if (e.code === 'Space') {
+        if (player && player.getPlayerState) {
+          if (player.getPlayerState() === YT.PlayerState.PLAYING) {
+            player.pauseVideo();
+          } else {
+            player.playVideo();
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>
